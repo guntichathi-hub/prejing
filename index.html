@@ -94,7 +94,13 @@
   <div class="card">
     <h2>ผลลัพธ์ค่าดุลยภาพ</h2>
     <div id="result" class="result"></div>
-    <canvas id="chart"></canvas>
+
+    <h3>กราฟแท่งเปรียบเทียบค่าดุลยภาพ</h3>
+    <canvas id="barChart"></canvas>
+
+    <h3 style="margin-top:40px">กราฟเส้นแสดงแนวโน้มความสัมพันธ์</h3>
+    <canvas id="lineChart"></canvas>
+
     <p id="explain"></p>
   </div>
 </section>
@@ -104,7 +110,8 @@
 </footer>
 
 <script>
-let chart;
+let barChart, lineChart;
+
 function calculate() {
   const v = document.getElementById('varSelect').value;
   const x = parseFloat(document.getElementById('valueInput').value);
@@ -121,20 +128,39 @@ function calculate() {
     `รายจ่ายครัวเรือน (Exp): <b>${Exp.toFixed(0)}</b>`;
 
   document.getElementById('explain').innerText =
-    'ผลลัพธ์แสดงให้เห็นว่า เมื่อกำหนดค่าตัวแปรหนึ่ง ตัวแปรอื่นจะปรับเข้าสู่ค่าดุลยภาพ ' +
-    'โดยรายจ่ายครัวเรือนมีความสัมพันธ์เชิงบวกกับค่าจ้างขั้นต่ำ และมีความสัมพันธ์เชิงลบกับอัตราการเกิด';
+    'กราฟแท่งแสดงค่าดุลยภาพของตัวแปรทั้งสาม ในขณะที่กราฟเส้นแสดงแนวโน้มความสัมพันธ์ ' +
+    'โดยรายจ่ายครัวเรือนมีความสัมพันธ์เชิงบวกกับค่าจ้างขั้นต่ำ และเชิงลบกับอัตราการเกิด';
 
-  drawChart(W, Exp, Br);
+  drawBarChart(W, Exp, Br);
+  drawLineChart(W, Exp, Br);
 }
 
-function drawChart(W, Exp, Br) {
-  const ctx = document.getElementById('chart');
-  if (chart) chart.destroy();
-  chart = new Chart(ctx, {
+function drawBarChart(W, Exp, Br) {
+  if (barChart) barChart.destroy();
+  barChart = new Chart(document.getElementById('barChart'), {
     type: 'bar',
     data: {
       labels: ['ค่าจ้างขั้นต่ำ (W)', 'รายจ่ายครัวเรือน (Exp)', 'อัตราการเกิด (Br)'],
-      datasets: [{ data: [W, Exp, Br] }]
+      datasets: [{
+        label: 'ค่าดุลยภาพ',
+        data: [W, Exp, Br]
+      }]
+    }
+  });
+}
+
+function drawLineChart(W, Exp, Br) {
+  if (lineChart) lineChart.destroy();
+  lineChart = new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: {
+      labels: ['W', 'Exp', 'Br'],
+      datasets: [{
+        label: 'แนวโน้มความสัมพันธ์',
+        data: [W, Exp, Br],
+        fill: false,
+        tension: 0.3
+      }]
     }
   });
 }
